@@ -288,7 +288,7 @@
     ];
 
     const FOURTH_CHOICES = [
-      "شوكولاتة", "آيس كريم", "حلويات", "سكوت"
+      "شوكولاتة", "آيس كريم", "حلويات", "بسكويت", "كوكيز"
     ];
 
     const EMO_MAP = {
@@ -399,7 +399,8 @@
         const dessertEmoji = choice.includes("شوكولاتة") ? "🍫"
           : choice.includes("آيس كريم") ? "🍦"
           : choice.includes("حلويات") ? "🍬"
-          : choice.includes("سكوت") ? "🍪"
+          : choice.includes("بسكويت") ? "🍪"
+          : choice.includes("كوكيز") ? "🍪"
           : "";
         return `<button class="${className}" ${disabled} onclick="choose('${choice.replace(/'/g, "\\'")}')">
           <span class="emo">${EMO_MAP[choice] || dessertEmoji || "🍽️"}</span>
