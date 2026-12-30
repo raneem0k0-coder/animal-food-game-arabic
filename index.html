@@ -168,6 +168,23 @@
     .opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
     .opt-btn.correct { background: #e6f7f5; border-color: var(--ok); color: #165e55; }
     .opt-btn.wrong { background: #fdecec; border-color: var(--bad); color: #8c1919; }
+    .shake { animation: shake 0.42s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .applause {
+      display: inline-block;
+      margin-right: 8px;
+      animation: clap 0.55s ease-in-out 2;
+    }
+    @keyframes clap {
+      0%, 100% { transform: scale(1) rotate(0); }
+      50% { transform: scale(1.18) rotate(-8deg); }
+    }
     .feedback {
       margin-top: 18px;
       min-height: 54px;
@@ -270,14 +287,8 @@
       { letter: "ي", animal: "اليربوع", emoji: "🐭", female: false, answer: "الجذور والحبوب", ansEmo: "🥕", choices: ["الجذور والحبوب", "اللحم", "السمك"] }
     ];
 
-    const FUNNY_CHOICES = [
-      "شوكولاتة", "آيس كريم", "زبادي", "شوكولاتة",
-      "آيس كريم", "زبادي", "شوكولاتة", "آيس كريم",
-      "زبادي", "شوكولاتة", "آيس كريم", "زبادي",
-      "شوكولاتة", "آيس كريم", "زبادي", "شوكولاتة",
-      "آيس كريم", "زبادي", "شوكولاتة", "آيس كريم",
-      "زبادي", "شوكولاتة", "آيس كريم", "زبادي",
-      "شوكولاتة", "آيس كريم", "زبادي", "شوكولاتة"
+    const FOURTH_CHOICES = [
+      "شوكولاتة", "آيس كريم", "حلويات", "بسكوت"
     ];
 
     const EMO_MAP = {
@@ -318,6 +329,27 @@
       synthesis.speak(utterance);
     }
 
+    function playApplause() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const duration = 0.7;
+      const buffer = context.createBuffer(1, context.sampleRate * duration, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const decay = 1 - i / data.length;
+        data[i] = (Math.random() * 2 - 1) * decay * (i % 900 < 120 ? 0.9 : 0.18);
+      }
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      gain.gain.value = 0.32;
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(context.destination);
+      source.start();
+      source.onended = () => context.close();
+    }
+
     function render() {
       const area = document.getElementById("gameArea");
       document.getElementById("progressBar").style.width =
@@ -341,7 +373,8 @@
       document.getElementById("scorePill").textContent = `النقاط: ${score}`;
 
       const state = answered[idx];
-      const choices = [...stage.choices, FUNNY_CHOICES[idx]];
+      const fourthChoice = FOURTH_CHOICES[idx % FOURTH_CHOICES.length];
+      const choices = [...stage.choices, fourthChoice];
       const optionsHtml = choices.map(choice => {
         let className = "opt-btn";
         let disabled = "";
@@ -349,14 +382,15 @@
           disabled = "disabled";
           if (choice === stage.answer) className += " correct";
         } else if (choice === state?.choice) {
-          className += " wrong";
+          className += " wrong shake";
         }
-        const funnyEmoji = choice.includes("شوكولاتة") ? "🍫"
+        const dessertEmoji = choice.includes("شوكولاتة") ? "🍫"
           : choice.includes("آيس كريم") ? "🍦"
-          : choice.includes("زبادي") ? "🥣"
+          : choice.includes("حلويات") ? "🍬"
+          : choice.includes("بسكوت") ? "🍪"
           : "";
         return `<button class="${className}" ${disabled} onclick="choose('${choice.replace(/'/g, "\\'")}')">
-          <span class="emo">${EMO_MAP[choice] || funnyEmoji || "🍽️"}</span>
+          <span class="emo">${EMO_MAP[choice] || dessertEmoji || "🍽️"}</span>
           <span>${choice}</span>
         </button>`;
       }).join("");
@@ -374,11 +408,11 @@
           </section>`
         : "";
 
-      const feedbackClass = state ? (state.correct ? "ok" : "bad") : "";
+      const feedbackClass = state ? (state.correct ? "ok" : "bad shake") : "";
       const feedbackText = state
         ? (state.correct
-            ? `ممتاز! ${stage.animal} ${action} ${stage.answer} فعلاً.`
-            : "إجابة غير صحيحة، حاولي مرة أخرى.")
+            ? `<span class="applause" aria-hidden="true">👏</span> أحسنت`
+            : "خطأ")
         : "اختاري الطعام المناسب للحيوان";
 
       area.innerHTML = `
@@ -415,11 +449,12 @@
       const stage = STAGES[idx];
       const correct = choice === stage.answer;
       answered[idx] = { choice, correct };
-      if (correct) score++;
-      const action = verb(stage);
-      speak(correct
-        ? `أحسنت، ${stage.animal} ${action} ${stage.answer}`
-        : "إجابة غير صحيحة، حاولي مرة أخرى.");
+      if (correct) {
+        score++;
+        playApplause();
+      } else if (navigator.vibrate) {
+        navigator.vibrate(180);
+      }
       render();
     }
 
