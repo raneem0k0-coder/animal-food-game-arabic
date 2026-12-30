@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماذا تأكل الحيوانات؟ — متجر العقول المضيئة</title>
+  <style>
+    :root {
+      --bg: #fdfaf4;
+      --card: #ffffff;
+      --primary: #1f4e5f;
+      --accent: #e09f3e;
+      --ok: #2a9d8f;
+      --bad: #d62828;
+      --text: #1d2d35;
+      --muted: #5c707a;
+      --border: #e5dfd3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(31, 78, 95, 0.08);
+      overflow: hidden;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #2c6e84);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.2px; }
+    .stats { display: flex; gap: 10px; font-size: 0.9rem; }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .progress-wrap { height: 8px; background: #e9e2d5; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+    main { padding: 22px; text-align: center; }
+    .letter-badge {
+      display: inline-block;
+      background: #fff3dc;
+      color: #9c620a;
+      border: 1px solid #f2d59b;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .letter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .map-btn {
+      border: 1px solid #cde0e6;
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: #eef6f8;
+      color: var(--primary);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .letter-map {
+      margin: 0 0 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fffaf0;
+    }
+    .letter-map h2 {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+    .letter-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+      gap: 8px;
+    }
+    .letter-map-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .letter-map-item:hover, .letter-map-item.current {
+      border-color: var(--accent);
+      background: #fff3dc;
+    }
+    .letter-map-item .map-animal { font-size: 1.5rem; line-height: 1.2; }
+    .letter-map-item .map-letter { color: var(--primary); font-weight: 900; }
+    .letter-map-item .map-name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+    .animal-emoji { font-size: 4.5rem; line-height: 1.2; margin: 6px 0 10px; }
+    h1 { margin: 0 0 14px; font-size: 1.55rem; color: var(--primary); }
+    .sound-btn {
+      background: #eef6f8;
+      color: var(--primary);
+      border: 1px solid #cde0e6;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .opt-btn span.emo { font-size: 2rem; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
+    .opt-btn.correct { background: #e6f7f5; border-color: var(--ok); color: #165e55; }
+    .opt-btn.wrong { background: #fdecec; border-color: var(--bad); color: #8c1919; }
+    .feedback {
+      margin-top: 18px;
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feedback.ok { background: #e6f7f5; color: #165e55; }
+    .feedback.bad { background: #fdecec; color: #8c1919; }
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    .prev-btn { background: #eef1f3; color: var(--text); }
+    .next-btn { background: var(--primary); color: #fff; }
+    .next-btn:disabled, .prev-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .summary { padding: 28px 20px; text-align: center; }
+    .summary h2 { color: var(--primary); margin-top: 0; }
+    .restart-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 24px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:focus-visible {
+      outline: 3px solid #e09f3e;
+      outline-offset: 3px;
+    }
+    @media (max-width: 420px) {
+      body { padding: 8px; }
+      main { padding: 18px 14px; }
+      .stats { width: 100%; justify-content: space-between; }
+      .options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">✨ متجر العقول المضيئة</div>
+      <div class="stats">
+        <div class="pill" id="stagePill">المرحلة 1 / 28</div>
+        <div class="pill" id="scorePill">النقاط: 0</div>
+      </div>
+    </header>
+    <div class="progress-wrap" aria-label="التقدم في اللعبة">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <main id="gameArea"></main>
+  </div>
+
+  <script>
+    const STAGES = [
+      { letter: "أ", animal: "الأسد", emoji: "🦁", female: false, answer: "اللحم", ansEmo: "🥩", choices: ["اللحم", "العشب", "الجزر"] },
+      { letter: "ب", animal: "البقرة", emoji: "🐄", female: true, answer: "العشب", ansEmo: "🌿", choices: ["العشب", "السمك", "العظم"] },
+      { letter: "ت", animal: "التمساح", emoji: "🐊", female: false, answer: "الأسماك", ansEmo: "🐟", choices: ["الأسماك", "الموز", "التفاح"] },
+      { letter: "ث", animal: "الثعلب", emoji: "🦊", female: false, answer: "الدجاج", ansEmo: "🍗", choices: ["الدجاج", "العشب", "الذرة"] },
+      { letter: "ج", animal: "الجمل", emoji: "🐪", female: false, answer: "الأشواك والنباتات", ansEmo: "🌵", choices: ["الأشواك والنباتات", "اللحم", "البيض"] },
+      { letter: "ح", animal: "الحصان", emoji: "🐴", female: false, answer: "الشعير والتبن", ansEmo: "🌾", choices: ["الشعير والتبن", "السمك", "اللحم"] },
+      { letter: "خ", animal: "الخروف", emoji: "🐑", female: false, answer: "العشب", ansEmo: "🌱", choices: ["العشب", "اللحم", "الحشرات"] },
+      { letter: "د", animal: "الدجاجة", emoji: "🐔", female: true, answer: "الحبوب", ansEmo: "🌽", choices: ["الحبوب", "اللحم", "العظم"] },
+      { letter: "ذ", animal: "الذئب", emoji: "🐺", female: false, answer: "اللحم", ansEmo: "🥩", choices: ["اللحم", "الجزر", "التفاح"] },
+      { letter: "ر", animal: "الرنة", emoji: "🦌", female: true, answer: "الطحالب والنباتات", ansEmo: "🍃", choices: ["الطحالب والنباتات", "السمك", "اللحم"] },
+      { letter: "ز", animal: "الزرافة", emoji: "🦒", female: true, answer: "أوراق الأشجار", ansEmo: "🌳", choices: ["أوراق الأشجار", "اللحم", "البيض"] },
+      { letter: "س", animal: "السنجاب", emoji: "🐿️", female: false, answer: "الجوز والمكسرات", ansEmo: "🥜", choices: ["الجوز والمكسرات", "السمك", "العشب"] },
+      { letter: "ش", animal: "الشمبانزي", emoji: "🐒", female: false, answer: "الموز والفواكه", ansEmo: "🍌", choices: ["الموز والفواكه", "العظم", "التبن"] },
+      { letter: "ص", animal: "الصقر", emoji: "🦅", female: false, answer: "الفئران والطيور", ansEmo: "🐭", choices: ["الفئران والطيور", "العشب", "الجزر"] },
+      { letter: "ض", animal: "الضفدع", emoji: "🐸", female: false, answer: "الحشرات", ansEmo: "🦟", choices: ["الحشرات", "التفاح", "الخبز"] },
+      { letter: "ط", animal: "الطاووس", emoji: "🦚", female: false, answer: "الحبوب والتوت", ansEmo: "🫐", choices: ["الحبوب والتوت", "اللحم", "العظم"] },
+      { letter: "ظ", animal: "الظبي", emoji: "🦌", female: false, answer: "الأعشاب", ansEmo: "🌿", choices: ["الأعشاب", "السمك", "اللحم"] },
+      { letter: "ع", animal: "العصفور", emoji: "🐦", female: false, answer: "البذور", ansEmo: "🌻", choices: ["البذور", "اللحم", "الجزر"] },
+      { letter: "غ", animal: "الغزال", emoji: "🦌", female: false, answer: "أوراق الشجر", ansEmo: "🍃", choices: ["أوراق الشجر", "السمك", "البيض"] },
+      { letter: "ف", animal: "الفيل", emoji: "🐘", female: false, answer: "الفواكه والقصب", ansEmo: "🍉", choices: ["الفواكه والقصب", "اللحم", "السمك"] },
+      { letter: "ق", animal: "القطة", emoji: "🐱", female: true, answer: "السمك", ansEmo: "🐟", choices: ["السمك", "العشب", "الجزر"] },
+      { letter: "ك", animal: "الكلب", emoji: "🐕", female: false, answer: "العظام واللحم", ansEmo: "🦴", choices: ["العظام واللحم", "العشب", "الموز"] },
+      { letter: "ل", animal: "اللاما", emoji: "🦙", female: true, answer: "الأعشاب", ansEmo: "🌱", choices: ["الأعشاب", "السمك", "اللحم"] },
+      { letter: "م", animal: "الماعز", emoji: "🐐", female: true, answer: "الأعشاب والشجيرات", ansEmo: "🌿", choices: ["الأعشاب والشجيرات", "اللحم", "السمك"] },
+      { letter: "ن", animal: "النحلة", emoji: "🐝", female: true, answer: "رحيق الأزهار", ansEmo: "🌸", choices: ["رحيق الأزهار", "اللحم", "الخبز"] },
+      { letter: "هـ", animal: "الهدهد", emoji: "🐦", female: false, answer: "الديدان والحشرات", ansEmo: "🐛", choices: ["الديدان والحشرات", "الموز", "التبن"] },
+      { letter: "و", animal: "الوشق", emoji: "🐈", female: false, answer: "الأرانب والطيور", ansEmo: "🐇", choices: ["الأرانب والطيور", "العشب", "الجزر"] },
+      { letter: "ي", animal: "اليربوع", emoji: "🐭", female: false, answer: "الجذور والحبوب", ansEmo: "🥕", choices: ["الجذور والحبوب", "اللحم", "السمك"] }
+    ];
+
+    const FUNNY_CHOICES = [
+      "بيتزا أسد حارة", "كعكة للبقرة", "مكرونة التمساح", "ساندويتش الثعلب",
+      "شاي بالجوارب", "بيتزا بالتبن", "قبعة الخروف", "آيس كريم بالحَب",
+      "برغر الذئب", "سلطة الثلج", "كعكة من الأوراق", "جوزة بحجم البيت",
+      "موزة تلبس نظارة", "بيتزا تطير", "حذاء مطاطي", "توت مع صابون",
+      "برغر من السحاب", "بذور فضائية", "شاي من الصخور", "آيس كريم القصب",
+      "سلطة جزر عملاقة", "عظمة عليها فيونكة", "بيتزا من الصوف", "كعكة شوكية",
+      "عصير زهور غازي", "شوربة أحذية", "ساندويتش طائر", "جزرة لها شنب"
+    ];
+
+    const EMO_MAP = {
+      "اللحم": "🥩", "العشب": "🌿", "الجزر": "🥕", "السمك": "🐟", "العظم": "🦴",
+      "الأسماك": "🐟", "الموز": "🍌", "التفاح": "🍎", "الدجاج": "🍗", "الذرة": "🌽",
+      "الأشواك والنباتات": "🌵", "البيض": "🥚", "الشعير والتبن": "🌾", "الحشرات": "🦟",
+      "الحبوب": "🌽", "الطحالب والنباتات": "🍃", "أوراق الأشجار": "🌳", "الجوز والمكسرات": "🥜",
+      "الموز والفواكه": "🍌", "الفئران والطيور": "🐭", "الخبز": "🍞",
+      "الحبوب والتوت": "🫐", "الأعشاب": "🌱", "البذور": "🌻", "أوراق الشجر": "🍃",
+      "الفواكه والقصب": "🍉", "العظام واللحم": "🦴", "الأعشاب والشجيرات": "🌿",
+      "رحيق الأزهار": "🌸", "الديدان والحشرات": "🐛", "الأرانب والطيور": "🐇", "الجذور والحبوب": "🥕"
+    };
+
+    let idx = 0;
+    let score = 0;
+    let showLetterMap = false;
+    const answered = Array(STAGES.length).fill(null);
+
+    function verb(stage) {
+      return stage.female ? "تأكل" : "يأكل";
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      const synthesis = window.speechSynthesis;
+      synthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const arabicVoices = synthesis.getVoices().filter(voice => /^ar([_-]|$)/i.test(voice.lang));
+      const voice = arabicVoices.find(voice => /^ar[-_]SA$/i.test(voice.lang) && /natural|neural|premium|enhanced|google|microsoft/i.test(voice.name))
+        || arabicVoices.find(voice => /natural|neural|premium|enhanced|google|microsoft/i.test(voice.name))
+        || arabicVoices.find(voice => /^ar[-_]SA$/i.test(voice.lang))
+        || arabicVoices[0];
+      utterance.lang = voice?.lang || "ar-SA";
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.88;
+      utterance.pitch = 1.04;
+      utterance.volume = 1;
+      synthesis.speak(utterance);
+    }
+
+    function render() {
+      const area = document.getElementById("gameArea");
+      document.getElementById("progressBar").style.width =
+        `${(Math.min(idx + 1, STAGES.length) / STAGES.length) * 100}%`;
+
+      if (idx >= STAGES.length) {
+        area.innerHTML = `
+          <div class="summary">
+            <h2>أحسنتِ! أنهيتِ جميع المراحل الـ 28 🎉</h2>
+            <p style="font-size:1.25rem;font-weight:800;color:var(--ok);">نتيجتك النهائية: ${score} من ${STAGES.length}</p>
+            <p style="color:var(--muted);">متجر العقول المضيئة — تجربة تعليمية ممتعة للأطفال</p>
+            <button class="restart-btn" onclick="restart()">العب مرة أخرى</button>
+          </div>`;
+        return;
+      }
+
+      const stage = STAGES[idx];
+      const action = verb(stage);
+      const question = `ماذا ${action} ${stage.animal}؟`;
+      document.getElementById("stagePill").textContent = `المرحلة ${idx + 1} / ${STAGES.length}`;
+      document.getElementById("scorePill").textContent = `النقاط: ${score}`;
+
+      const state = answered[idx];
+      const choices = [...stage.choices, FUNNY_CHOICES[idx]];
+      const optionsHtml = choices.map(choice => {
+        let className = "opt-btn";
+        let disabled = "";
+        if (state?.correct) {
+          disabled = "disabled";
+          if (choice === stage.answer) className += " correct";
+        } else if (choice === state?.choice) {
+          className += " wrong";
+        }
+        return `<button class="${className}" ${disabled} onclick="choose('${choice.replace(/'/g, "\\'")}')">
+          <span class="emo">${EMO_MAP[choice] || (choice === FUNNY_CHOICES[idx] ? "🤪" : "🍽️")}</span>
+          <span>${choice}</span>
+        </button>`;
+      }).join("");
+      const letterMapHtml = showLetterMap
+        ? `<section class="letter-map" aria-label="خريطة الحروف">
+            <h2>اختاري حرفًا للانتقال إليه</h2>
+            <div class="letter-map-grid">
+              ${STAGES.map((mapStage, stageIndex) => `
+                <button class="letter-map-item ${stageIndex === idx ? "current" : ""}" onclick="goToStage(${stageIndex})" aria-label="حرف ${mapStage.letter}: ${mapStage.animal}">
+                  <span class="map-animal" aria-hidden="true">${mapStage.emoji}</span>
+                  <span class="map-letter">${mapStage.letter}</span>
+                  <span class="map-name">${mapStage.animal}</span>
+                </button>`).join("")}
+            </div>
+          </section>`
+        : "";
+
+      const feedbackClass = state ? (state.correct ? "ok" : "bad") : "";
+      const feedbackText = state
+        ? (state.correct
+            ? `ممتاز! ${stage.animal} ${action} ${stage.answer} فعلاً.`
+            : "إجابة غير صحيحة، حاولي مرة أخرى.")
+        : "اختاري الطعام المناسب للحيوان";
+
+      area.innerHTML = `
+        <div class="letter-controls">
+          <div class="letter-badge">حرف (${stage.letter})</div>
+          <button class="map-btn" onclick="toggleLetterMap()" aria-expanded="${showLetterMap}">🗺️ خريطة الحروف</button>
+        </div>
+        ${letterMapHtml}
+        <div class="animal-emoji" aria-hidden="true">${stage.emoji}</div>
+        <h1>${question}</h1>
+        <button class="sound-btn" onclick="speak('${question.replace(/'/g, "\\'")}')">🔊 استمع للسؤال</button>
+        <div class="options">${optionsHtml}</div>
+        <div class="feedback ${feedbackClass}" aria-live="polite">${feedbackText}</div>
+        <div class="actions">
+          <button class="nav-btn prev-btn" ${idx === 0 ? "disabled" : ""} onclick="prev()">السابق</button>
+          <button class="nav-btn next-btn" ${state?.correct ? "" : "disabled"} onclick="next()">${idx === STAGES.length - 1 ? "النتيجة" : "التالي"}</button>
+        </div>`;
+    }
+
+    function toggleLetterMap() {
+        showLetterMap = !showLetterMap;
+        render();
+    }
+
+    function goToStage(stageIndex) {
+        if (!Number.isInteger(stageIndex) || stageIndex < 0 || stageIndex >= STAGES.length) return;
+        idx = stageIndex;
+        showLetterMap = false;
+        render();
+    }
+
+    function choose(choice) {
+      if (answered[idx]?.correct) return;
+      const stage = STAGES[idx];
+      const correct = choice === stage.answer;
+      answered[idx] = { choice, correct };
+      if (correct) score++;
+      const action = verb(stage);
+      speak(correct
+        ? `أحسنت، ${stage.animal} ${action} ${stage.answer}`
+        : "إجابة غير صحيحة، حاولي مرة أخرى.");
+      render();
+    }
+
+    function next() {
+      if (answered[idx]?.correct && idx < STAGES.length) {
+        idx++;
+        render();
+      }
+    }
+
+    function prev() {
+      if (idx > 0) {
+        idx--;
+        render();
+      }
+    }
+
+    function restart() {
+      idx = 0;
+      score = 0;
+      showLetterMap = false;
+      for (let i = 0; i < answered.length; i++) answered[i] = null;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
