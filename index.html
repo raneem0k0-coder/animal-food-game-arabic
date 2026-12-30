@@ -288,7 +288,7 @@
     ];
 
     const FOURTH_CHOICES = [
-      "شوكولاتة", "آيس كريم", "حلويات", "بسكوت"
+      "شوكولاتة", "آيس كريم", "حلويات", "سكوت"
     ];
 
     const EMO_MAP = {
@@ -387,7 +387,7 @@
         const dessertEmoji = choice.includes("شوكولاتة") ? "🍫"
           : choice.includes("آيس كريم") ? "🍦"
           : choice.includes("حلويات") ? "🍬"
-          : choice.includes("بسكوت") ? "🍪"
+          : choice.includes("سكوت") ? "🍪"
           : "";
         return `<button class="${className}" ${disabled} onclick="choose('${choice.replace(/'/g, "\\'")}')">
           <span class="emo">${EMO_MAP[choice] || dessertEmoji || "🍽️"}</span>
@@ -411,9 +411,9 @@
       const feedbackClass = state ? (state.correct ? "ok" : "bad shake") : "";
       const feedbackText = state
         ? (state.correct
-            ? `<span class="applause" aria-hidden="true">👏</span> أحسنت`
-            : "خطأ")
-        : "اختاري الطعام المناسب للحيوان";
+            ? `<span class="applause" aria-hidden="true">👏</span>`
+            : "")
+        : "";
 
       area.innerHTML = `
         <div class="letter-controls">
